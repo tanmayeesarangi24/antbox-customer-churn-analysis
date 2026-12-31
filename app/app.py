@@ -133,7 +133,7 @@ else:
 cost = st.sidebar.number_input("Retention cost per customer ($)", min_value=0.01, value=15.0, step=1.0, format="%.2f")
 save_rate_pct = st.sidebar.slider("Assumed save rate", 0, 100, 25, 1, format="%d%%")
 margin_pct = st.sidebar.slider("Gross margin", 0, 100, 30, 1, format="%d%%")
-st.sidebar.caption("Changing these controls recalculates targeting and retrospective estimates. Saved models are reused.")
+st.sidebar.caption("Changing these controls recalculates targeting and historical profitability estimates.")
 
 st.markdown('<div class="antbox-brand">ANTBOX</div>', unsafe_allow_html=True)
 st.title("Customer Retention Intelligence")
@@ -147,7 +147,7 @@ try:
     )
 except (FileNotFoundError, ValueError, OSError) as exc:
     st.error(f"Dashboard data could not be loaded or calculated: {exc}")
-    st.info("From the project root, run `python src/run_pipeline.py` to generate the required Part A-D files.")
+    st.info("Customer and campaign results are temporarily unavailable. Please try again after the data refresh completes.")
     st.stop()
 
 results = view["results"]
@@ -245,7 +245,7 @@ if page == "Dashboard":
         secondary[0].metric("Eligible customers", f"{eligible_count:,}")
         secondary[1].metric(
             "Predicted churn", f"{predicted_count:,} ({predicted_rate:.1%})",
-            help="Number and share classified as churners by Logistic Regression. The current classification threshold in the prediction pipeline is 0.50 probability. Predicted churn is not observed churn.",
+            help="Number and share classified as churners by Logistic Regression. The current model classification threshold is 0.50 probability. Predicted churn is not observed churn.",
         )
         secondary[2].metric(
             "Observed churn prevalence", f"{final_labels.mean():.1%}",
@@ -311,7 +311,7 @@ elif page == "Customer Lookup":
                 b.metric("Predicted class", "Churn" if customer["predicted_class"] else "No churn")
                 c.metric("Days since last purchase", f"{customer['recency_days']:,}")
                 d.metric("Expected net value", money(customer["expected_net_value"]))
-                st.caption("Predicted probability and predicted class come from saved Logistic Regression outputs. The historical observed label is not used to create recommendations.")
+                st.caption("Predicted probability and predicted class come from the Logistic Regression churn model. The historical observed label is not used to create recommendations.")
                 st.subheader("Customer information")
                 info = pd.DataFrame([
                     ("Customer ID", f"{customer['customer_id']:,}"), ("Purchase frequency", f"{customer['frequency']:,} invoices"),
