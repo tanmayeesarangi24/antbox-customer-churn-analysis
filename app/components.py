@@ -14,6 +14,35 @@ POLICY_LABELS = {
 }
 
 
+
+def render_business_callout(
+    heading: str,
+    action: str,
+    impact: str,
+    reason: str,
+    figures: list[tuple[str, str]] | None = None,
+    label: str = "Recommendation",
+) -> None:
+    """Render a consistent, business-facing recommendation callout."""
+    import html
+
+    bullets = "".join(
+        f'<li><span class="callout-key">{html.escape(key)}:</span> {html.escape(value)}</li>'
+        for key, value in (("Action", action), ("Impact", impact), ("Reason", reason))
+    )
+    figure_html = ""
+    if figures:
+        figure_html = '<div class="recommendation-figures">' + "".join(
+            f'<div><span>{html.escape(name)}</span><strong>{html.escape(value)}</strong></div>'
+            for name, value in figures
+        ) + '</div>'
+    st.markdown(
+        f'<section class="business-callout"><div class="callout-label">{html.escape(label)}</div>'
+        f'<div class="callout-heading">{html.escape(heading)}</div>'
+        f'<ul>{bullets}</ul>{figure_html}</section>',
+        unsafe_allow_html=True,
+    )
+
 def money(value: float, decimals: int = 2) -> str:
     return f"${value:,.{decimals}f}"
 
