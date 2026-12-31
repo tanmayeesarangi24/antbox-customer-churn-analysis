@@ -1,4 +1,4 @@
-﻿"""ANTBOX Customer Retention Intelligence Streamlit application."""
+"""ANTBOX Customer Retention Intelligence Streamlit application."""
 
 from __future__ import annotations
 
@@ -33,25 +33,38 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .stApp { background: #F5F7FA; color: #172B4D; }
+      .stApp { background: #F5F7FA; color: #14294B; }
       [data-testid="stSidebar"] { background: #102A43; }
       [data-testid="stSidebar"] * { color: #F0F4F8 !important; }
-      .antbox-brand { font-size: 1.15rem; font-weight: 750; letter-spacing: .12em; color: #7FE0D2; }
-      .antbox-subtitle { font-size: 1.7rem; font-weight: 650; color: #172B4D; margin-top: -.4rem; }
-      .antbox-note { color: #52606D; font-size: .92rem; }
-      [data-testid="stMetric"] { background: white; border: 1px solid #D9E2EC; padding: 1rem; border-radius: .7rem; }
+      .antbox-brand { font-size: 1.05rem; font-weight: 800; letter-spacing: .12em; color: #0F766E; }
+      .antbox-subtitle { font-size: 1.55rem; font-weight: 650; color: #14294B; margin-top: -.35rem; }
+      [data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #E2E8F0; padding: 1rem; border-radius: 12px; min-height: 112px; height: 100%; }
+      [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: #14294B !important; opacity: 1 !important; }
+      [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * { color: #475569 !important; }
+      [data-testid="stMetricValue"] { font-weight: 700; overflow-wrap: anywhere; white-space: normal !important; }
+      [data-testid="stMetricDelta"] { display: none; }
+      .st-key-hero_row [data-testid="stMetric"]:first-child { border: 2px solid #0F766E; }
+      .policy-callout { background: #E6F4F1; border: 1px solid #0F766E; border-left: 5px solid #0F766E; border-radius: 12px; padding: 14px 18px; margin: 12px 0 18px; color: #14294B; }
+      .assumption-chip { display: inline-block; background: #E2E8F0; color: #334155; border-radius: 999px; padding: 5px 10px; margin: 0 6px 6px 0; font-size: .82rem; }
+      @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 16px !important; }
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] { flex: 1 1 45% !important; min-width: 260px !important; }
+      }
+      @media (max-width: 560px) {
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] { flex: 1 1 100% !important; min-width: 100% !important; }
+      }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 
-@st.cache_data(show_spinner="Loading validated project outputsâ€¦")
+@st.cache_data(show_spinner="Loading validated project outputs…")
 def cached_project_data() -> dict[str, pd.DataFrame]:
     return load_project_data(PROJECT_ROOT)
 
 
-@st.cache_data(show_spinner="Recalculating campaign targeting and retrospective estimatesâ€¦")
+@st.cache_data(show_spinner="Recalculating campaign targeting and retrospective estimates…")
 def cached_campaign(
     snapshots: pd.DataFrame,
     transactions: pd.DataFrame,
@@ -93,7 +106,7 @@ st.sidebar.subheader("Campaign controls")
 budget_mode = st.sidebar.radio("Budget mode", ["Percentage of eligible customers", "Fixed quarterly budget"], key="budget_mode_label")
 mode = "percentage" if budget_mode.startswith("Percentage") else "fixed"
 if mode == "percentage":
-    percentage = st.sidebar.slider("Customers to target", 0, 100, 10, 1, format="%d%%", help="The common policy cap is floor(eligible customers Ã— percentage).")
+    percentage = st.sidebar.slider("Customers to target", 0, 100, 10, 1, format="%d%%", help="The common policy cap is floor(eligible customers × percentage).")
     budget = 0.0
 else:
     percentage = 10.0
@@ -104,8 +117,8 @@ margin_pct = st.sidebar.slider("Gross margin", 0, 100, 30, 1, format="%d%%")
 st.sidebar.caption("Changing these controls recalculates targeting and retrospective estimates. Saved models are reused.")
 
 st.markdown('<div class="antbox-brand">ANTBOX</div>', unsafe_allow_html=True)
-st.markdown('<div class="antbox-subtitle">Customer Retention Intelligence</div>', unsafe_allow_html=True)
-st.caption("June 2011 out-of-time customer snapshot Â· Campaign outcomes are historical estimates")
+st.title("Customer Retention Intelligence")
+st.caption("June 2011 out-of-time customer snapshot · Campaign outcomes are historical estimates")
 
 try:
     data = cached_project_data()
@@ -156,7 +169,7 @@ def metric_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 if page == "Dashboard":
-    st.header("Dashboard overview")
+    st.subheader("Dashboard overview")
     st.caption("Decision support based on saved June 2011 predictions and current campaign assumptions.")
     predicted = data["model_predictions"].loc[
         data["model_predictions"]["snapshot_role"].eq("final_test")
@@ -165,20 +178,63 @@ if page == "Dashboard":
     final_labels = data["snapshots"].loc[
         data["snapshots"]["snapshot_role"].eq("final_test"), "churn_90d"
     ].astype(int)
-    top = st.columns(4)
-    top[0].metric("Eligible customers", f"{len(view['population']):,}")
-    top[1].metric("Predicted churn", f"{int(predicted['predicted_churn'].sum()):,}", help="Logistic Regression predicted class; this is not the observed June 2011 churn count.")
-    top[2].metric("Observed churn prevalence", f"{final_labels.mean():.1%}", help="Historical final-test label prevalence, shown separately from prediction.")
-    top[3].metric("Active campaign budget", money(current_budget))
-    lower = st.columns(4)
-    lower[0].metric("Selected customers", f"{selected_count:,}", POLICY_LABELS[winner])
-    lower[1].metric("Campaign expenditure", money(current_spend))
-    lower[2].metric("Estimated net profit", money(float(winner_row["estimated_net_profit"])), help="Retrospective estimate, not realised profit.")
-    lower[3].metric("Recommended policy", POLICY_LABELS[winner])
-    st.info(f"Active settings: {mode.title()} budget Â· {percentage:.0f}% target" if mode == "percentage" else f"Active settings: fixed budget of {money(budget)} Â· {selected_count:,} customers selected by {POLICY_LABELS[winner]}.")
-    left, right = st.columns(2)
+    predicted_count = int(predicted["predicted_churn"].sum())
+    predicted_rate = float(predicted["predicted_churn"].mean())
+    profit = float(winner_row["estimated_net_profit"])
+    expenditure = float(winner_row["campaign_expenditure"])
+    return_on_spend = profit / expenditure * 100 if expenditure > 0 else 0.0
+    eligible_count = len(view["population"])
+    selected_share = selected_count / eligible_count * 100 if eligible_count else 0.0
+    st.markdown(
+        f'<div class="policy-callout"><strong>Recommended policy</strong><br>{POLICY_LABELS[winner]} · highest estimated historical net profit under the active campaign assumptions.</div>',
+        unsafe_allow_html=True,
+    )
+    with st.container(key="assumption_chips"):
+        st.markdown(
+            f'<span class="assumption-chip">{mode.title()} budget</span>'
+            + (f'<span class="assumption-chip">{percentage:.0f}% target cap</span>' if mode == "percentage" else f'<span class="assumption-chip">{money(budget)} budget</span>')
+            + f'<span class="assumption-chip">{money(cost)} contact cost</span>'
+            + f'<span class="assumption-chip">{save_rate_pct}% save rate</span>'
+            + f'<span class="assumption-chip">{margin_pct}% gross margin</span>',
+            unsafe_allow_html=True,
+        )
+    with st.container(key="hero_row"):
+        hero = st.columns(3, gap="medium")
+        hero[0].metric(
+            "Estimated (historical) net profit",
+            money(profit, decimals=0),
+            help="Retrospective estimate: assumed save rate × selected observed-churn customers' last-90-day spend × gross margin, minus contact costs. It is not causal uplift or guaranteed profit.",
+        )
+        hero[1].metric(
+            "Return on spend · estimated (historical)",
+            f"{return_on_spend:,.1f}%",
+            help="Estimated net profit divided by campaign expenditure, multiplied by 100. Not a causal return measurement.",
+        )
+        hero[2].metric(
+            "Selected customers",
+            f"{selected_count:,}",
+            help=f"{selected_share:.1f}% of {eligible_count:,} eligible customers.",
+        )
+    secondary = st.columns(4, gap="medium")
+    secondary[0].metric("Eligible customers", f"{eligible_count:,}")
+    secondary[1].metric(
+        "Predicted churn",
+        f"{predicted_count:,} ({predicted_rate:.1%})",
+        help="Logistic Regression predicted class at the fixed 0.50 probability threshold. This is a prediction, not the observed churn count.",
+    )
+    secondary[2].metric(
+        "Observed churn prevalence",
+        f"{final_labels.mean():.1%}",
+        help="Observed June 2011 final-test labels, shown only as a retrospective population statistic.",
+    )
+    secondary[3].metric(
+        "Campaign expenditure",
+        money(expenditure, decimals=0),
+        help=f"Campaign expenditure under the active policy; budget cap is {money(current_budget, decimals=0)}.",
+    )
+    left, right = st.columns(2, gap="medium")
     with left:
-        st.subheader("Model performance Â· final out-of-time test")
+        st.subheader("Model performance · final out-of-time test")
         final = data["model_metrics"].loc[data["model_metrics"]["snapshot_role"].eq("final_test")]
         st.bar_chart(final.set_index("model_name")[["f1", "average_precision", "roc_auc"]])
     with right:
@@ -258,7 +314,7 @@ elif page == "Campaign Configuration":
     cfg_a, cfg_b, cfg_c = st.columns(3)
     cfg_a.metric("Budget mode", "Percentage" if mode == "percentage" else "Fixed monetary")
     cfg_b.metric("Maximum customer count", f"{int(winner_row['maximum_customer_count']):,}")
-    cfg_c.metric("Cost / save rate / margin", f"{money(cost)} Â· {save_rate_pct}% Â· {margin_pct}%")
+    cfg_c.metric("Cost / save rate / margin", f"{money(cost)} · {save_rate_pct}% · {margin_pct}%")
     st.subheader("Current policy results")
     st.dataframe(policy_table[["policy", "eligible_customers", "selected_customers", "campaign_expenditure", "budget_utilization_pct", "estimated_net_profit"]].rename(columns={"policy": "Policy", "eligible_customers": "Eligible", "selected_customers": "Selected", "campaign_expenditure": "Campaign expenditure", "budget_utilization_pct": "Budget utilisation (%)", "estimated_net_profit": "Estimated net profit ($)"}).style.format({"Campaign expenditure": "${:,.2f}", "Budget utilisation (%)": "{:.1f}%", "Estimated net profit ($)": "${:,.2f}"}), width="stretch", hide_index=True)
     st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest actual calculated retrospective estimated net profit for the active settings.")
@@ -293,8 +349,8 @@ elif page == "Profitability Analysis":
     intervals["policy"] = intervals["policy"].map(POLICY_LABELS)
     st.dataframe(intervals[["policy", "point_estimated_net_profit", "lower_95pct", "upper_95pct", "bootstrap_iterations"]].rename(columns={"policy": "Policy", "point_estimated_net_profit": "Estimated profit ($)", "lower_95pct": "Lower 95% ($)", "upper_95pct": "Upper 95% ($)", "bootstrap_iterations": "Replicates"}).style.format({"Estimated profit ($)": "${:,.2f}", "Lower 95% ($)": "${:,.2f}", "Upper 95% ($)": "${:,.2f}"}), width="stretch", hide_index=True)
     render_profit_intervals(view["intervals"])
-    st.subheader("Save-rate Ã— gross-margin break-even heatmap")
-    st.write("Heatmaps hold each policyâ€™s active selected customers fixed while varying save rate and gross margin. The black contour marks zero estimated profit; the Ã— marks active assumptions.")
+    st.subheader("Save-rate × gross-margin break-even heatmap")
+    st.write("Heatmaps hold each policy’s active selected customers fixed while varying save rate and gross margin. The black contour marks zero estimated profit; the × marks active assumptions.")
     tabs = st.tabs([POLICY_LABELS[p] for p in ("heuristic", "churn_only", "expected_value")])
     for tab, policy in zip(tabs, ("heuristic", "churn_only", "expected_value")):
         with tab:
