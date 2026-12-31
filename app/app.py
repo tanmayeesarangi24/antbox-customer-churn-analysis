@@ -348,7 +348,7 @@ elif page == "Campaign Configuration":
     cfg_c.caption("Campaign assumptions")
     st.subheader("Current policy results")
     st.dataframe(policy_table[["policy", "eligible_customers", "selected_customers", "campaign_expenditure", "budget_utilization_pct", "estimated_net_profit"]].rename(columns={"policy": "Policy", "eligible_customers": "Eligible", "selected_customers": "Selected", "campaign_expenditure": "Campaign expenditure", "budget_utilization_pct": "Budget utilisation (%)", "estimated_net_profit": "Estimated net profit ($)"}).style.format({"Campaign expenditure": "${:,.2f}", "Budget utilisation (%)": "{:.1f}%", "Estimated net profit ($)": "${:,.2f}"}), width="stretch", hide_index=True)
-    st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest estimated net profit for the active settings.")
+    render_business_callout(f"Use {POLICY_LABELS[winner]} targeting" if float(winner_row["estimated_net_profit"]) > 0 else "No policy is profitable under these settings", f"Contact {int(winner_row['selected_customers']):,} customers for {money(float(winner_row['campaign_expenditure']), decimals=0)}." if float(winner_row["estimated_net_profit"]) > 0 else "Do not launch a campaign under the current assumptions.", f"Estimated net profit is {money(float(winner_row['estimated_net_profit']), decimals=0)}.", "This option has the highest estimated net profit among the three strategies." if float(winner_row["estimated_net_profit"]) > 0 else "All three strategies have non-positive estimated net profit.")
 
 elif page == "Policy Comparison":
     st.subheader("Policy comparison")
@@ -369,7 +369,7 @@ elif page == "Policy Comparison":
     with count_col:
         st.subheader("Campaign size and expenditure")
         st.bar_chart(display.set_index("Policy")[["Selected customers", "Campaign expenditure ($)"]])
-    st.success(f"Calculated recommendation: {POLICY_LABELS[winner]} at {money(float(winner_row['estimated_net_profit']))} estimated net profit.")
+    render_business_callout(f"Use {POLICY_LABELS[winner]} targeting" if float(winner_row["estimated_net_profit"]) > 0 else "No policy is profitable under these settings", f"Contact {int(winner_row['selected_customers']):,} customers for {money(float(winner_row['campaign_expenditure']), decimals=0)}." if float(winner_row["estimated_net_profit"]) > 0 else "Do not launch a campaign under the current assumptions.", f"Estimated net profit is {money(float(winner_row['estimated_net_profit']), decimals=0)}.", "This option has the highest estimated net profit among the three strategies." if float(winner_row["estimated_net_profit"]) > 0 else "All three strategies have non-positive estimated net profit.")
     st.caption("Estimated retained customers, revenue, margin, and profit are retrospective estimates, not realised intervention results or causal lift.")
 
 elif page == "Profitability Analysis":
