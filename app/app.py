@@ -14,11 +14,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 try:  # package context for tests; local modules when Streamlit executes this file
     from .calculations import calculate_campaign_view
-    from .components import POLICY_LABELS, money, render_heatmap, render_profit_intervals
+    from .components import POLICY_LABELS, money, render_business_callout, render_heatmap, render_profit_intervals
     from .data_loader import load_project_data, lookup_customer
 except ImportError:  # pragma: no cover - Streamlit script entry point
     from calculations import calculate_campaign_view
-    from components import POLICY_LABELS, money, render_heatmap, render_profit_intervals
+    from components import POLICY_LABELS, money, render_business_callout, render_heatmap, render_profit_intervals
     from data_loader import load_project_data, lookup_customer
 from src.targeting import CampaignConfig
 
@@ -44,7 +44,21 @@ st.markdown(
       .st-key-hero_row [data-testid="stMetricValue"] { font-size: 40px !important; }
       .st-key-secondary_row [data-testid="stMetricValue"] { font-size: 28px !important; }
       [data-testid="stMetricDelta"] { display: none; }
-      .policy-callout { background: #ECF5F3; border: 0; border-radius: 12px; padding: 20px; margin: 16px 0 24px; color: #14294B; }
+      .business-callout { background: #ECF5F3; border: 2px solid #0F766E; border-radius: 12px; padding: 20px; margin: 16px 0 24px; color: #14294B; }
+      .callout-label { color: #475569; font-size: 14px; margin-bottom: 4px; }
+      .callout-heading { color: #0F766E; font-size: 24px; line-height: 1.3; font-weight: 600; margin-bottom: 10px; }
+      .business-callout ul { margin: 0; padding-left: 22px; color: #14294B; font-size: 16px; line-height: 1.5; }
+      .business-callout li { margin: 4px 0; }
+      .recommendation-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+      .recommendation-figures div { display: flex; flex-direction: column; gap: 4px; }
+      .recommendation-figures span { color: #475569; font-size: 14px; }
+      .recommendation-figures strong { color: #14294B; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .assumption-list { border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; background: #FFFFFF; min-height: 132px; }
+      .assumption-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #E2E8F0; }
+      .assumption-row:last-child { border-bottom: 0; }
+      .assumption-row span { color: #475569; font-size: 14px; }
+      .assumption-row strong { color: #14294B; font-size: 16px; font-weight: 600; }
+      @media (max-width: 560px) { .recommendation-figures { grid-template-columns: 1fr; gap: 10px; } }
       .policy-eyebrow { color: #475569; font-size: 14px; font-weight: 400; margin-bottom: 6px; }
       .policy-name { color: #0F766E; font-size: 24px; line-height: 1.3; font-weight: 600; margin-bottom: 8px; }
       .policy-count { color: #14294B; font-size: 18px; line-height: 1.45; margin-bottom: 6px; }
@@ -190,13 +204,25 @@ if page == "Dashboard":
     return_on_spend = profit / expenditure * 100 if expenditure > 0 else 0.0
     eligible_count = len(view["population"])
     selected_share = selected_count / eligible_count * 100 if eligible_count else 0.0
-    st.markdown(
-        f'<div class="policy-callout"><div class="policy-eyebrow">Recommended policy</div>'
-        f'<div class="policy-name">{POLICY_LABELS[winner]} targeting</div>'
-        f'<div class="policy-count">Target <strong>{selected_count:,}</strong> of {eligible_count:,} eligible <strong>customers</strong></div>'
-        f'<div class="policy-detail">Highest estimated net profit under your current campaign settings.</div></div>',
-        unsafe_allow_html=True,
-    )
+    best_profit = float(winner_row["estimated_net_profit"])
+    ordered_profit = results.sort_values("estimated_net_profit", ascending=False, kind="stable")
+    next_best_profit = float(ordered_profit.iloc[1]["estimated_net_profit"])
+    gain_over_next = best_profit - next_best_profit
+    if best_profit > 0:
+        render_business_callout(
+            f"Use {POLICY_LABELS[winner]} targeting",
+            f"Contact {selected_count:,} selected customers for {money(expenditure, decimals=0)}.",
+            f"Estimated net profit {money(best_profit, decimals=0)} and return on spend {return_on_spend:,.0f}%.",
+            f"It leads the next-best policy by {money(gain_over_next, decimals=0)} in estimated net profit.",
+            figures=[("Estimated net profit", money(best_profit, decimals=0)), ("Return on spend", f"{return_on_spend:,.0f}%"), ("Gain over next best policy", money(gain_over_next, decimals=0))],
+        )
+    else:
+        render_business_callout(
+            "No policy is profitable under these settings",
+            f"No campaign is recommended for the current selection of {selected_count:,} customers.",
+            f"The best estimated outcome is {money(best_profit, decimals=0)} after {money(expenditure, decimals=0)} in campaign spend.",
+            "All three targeting policies have non-positive estimated net profit under the current assumptions.",
+        )
     with st.container(key="hero_row"):
         hero = st.columns(3, gap="medium")
         hero[0].metric(
