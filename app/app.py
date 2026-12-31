@@ -37,7 +37,7 @@ st.markdown(
       [data-testid="stSidebar"] { background: #14294B; }
       [data-testid="stSidebar"] * { color: #F8FAFC !important; }
       .antbox-brand { font-size: 14px; font-weight: 600; letter-spacing: .12em; color: #0F766E; }
-      h1, h2, h3 { color: #14294B !important; font-weight: 600 !important; }
+      h1 { color: #14294B !important; font-size: 34px !important; font-weight: 600 !important; }\n      h2, h3 { color: #14294B !important; font-size: 24px !important; font-weight: 600 !important; }\n      p, label, [data-testid="stCaptionContainer"] { color: #475569; font-size: 16px; }
       [data-testid="stMetric"] { box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 20px; border-radius: 12px; min-height: 132px; height: 100%; box-shadow: none; }
       [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * { color: #475569 !important; opacity: 1 !important; font-size: 14px !important; font-weight: 400 !important; }
       [data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: #14294B !important; opacity: 1 !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; white-space: normal !important; overflow-wrap: anywhere; }
