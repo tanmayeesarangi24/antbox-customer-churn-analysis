@@ -33,19 +33,24 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .stApp { background: #F5F7FA; color: #14294B; }
-      [data-testid="stSidebar"] { background: #102A43; }
-      [data-testid="stSidebar"] * { color: #F0F4F8 !important; }
-      .antbox-brand { font-size: 1.05rem; font-weight: 800; letter-spacing: .12em; color: #0F766E; }
-      .antbox-subtitle { font-size: 1.55rem; font-weight: 650; color: #14294B; margin-top: -.35rem; }
-      [data-testid="stMetric"] { background: #FFFFFF; border: 1px solid #E2E8F0; padding: 1rem; border-radius: 12px; min-height: 112px; height: 100%; }
-      [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: #14294B !important; opacity: 1 !important; }
-      [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * { color: #475569 !important; }
-      [data-testid="stMetricValue"] { font-weight: 700; overflow-wrap: anywhere; white-space: normal !important; }
+      .stApp, [data-testid="stAppViewContainer"] { background: #F7F9FC; color: #14294B; }
+      [data-testid="stSidebar"] { background: #14294B; }
+      [data-testid="stSidebar"] * { color: #F8FAFC !important; }
+      .antbox-brand { font-size: 14px; font-weight: 600; letter-spacing: .12em; color: #0F766E; }
+      h1, h2, h3 { color: #14294B !important; font-weight: 600 !important; }
+      [data-testid="stMetric"] { box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 20px; border-radius: 12px; min-height: 132px; height: 100%; box-shadow: none; }
+      [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * { color: #475569 !important; opacity: 1 !important; font-size: 14px !important; font-weight: 400 !important; }
+      [data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: #14294B !important; opacity: 1 !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; white-space: normal !important; overflow-wrap: anywhere; }
+      .st-key-hero_row [data-testid="stMetricValue"] { font-size: 40px !important; }
+      .st-key-secondary_row [data-testid="stMetricValue"] { font-size: 28px !important; }
       [data-testid="stMetricDelta"] { display: none; }
-      .st-key-hero_row [data-testid="stMetric"]:first-child { border: 2px solid #0F766E; }
-      .policy-callout { background: #E6F4F1; border: 1px solid #0F766E; border-left: 5px solid #0F766E; border-radius: 12px; padding: 14px 18px; margin: 12px 0 18px; color: #14294B; }
-      .assumption-chip { display: inline-block; background: #E2E8F0; color: #334155; border-radius: 999px; padding: 5px 10px; margin: 0 6px 6px 0; font-size: .82rem; }
+      .policy-callout { background: #ECF5F3; border: 0; border-radius: 12px; padding: 20px; margin: 16px 0 24px; color: #14294B; }
+      .policy-eyebrow { color: #475569; font-size: 14px; font-weight: 400; margin-bottom: 6px; }
+      .policy-name { color: #0F766E; font-size: 24px; line-height: 1.3; font-weight: 600; margin-bottom: 8px; }
+      .policy-count { color: #14294B; font-size: 18px; line-height: 1.45; margin-bottom: 6px; }
+      .policy-count strong { font-weight: 600; }
+      .policy-detail { color: #475569; font-size: 14px; line-height: 1.45; }
+      .section-gap { margin-top: 32px; }
       @media (max-width: 900px) {
         [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 16px !important; }
         [data-testid="stHorizontalBlock"] > [data-testid="column"] { flex: 1 1 45% !important; min-width: 260px !important; }
@@ -118,7 +123,7 @@ st.sidebar.caption("Changing these controls recalculates targeting and retrospec
 
 st.markdown('<div class="antbox-brand">ANTBOX</div>', unsafe_allow_html=True)
 st.title("Customer Retention Intelligence")
-st.caption("June 2011 out-of-time customer snapshot · Campaign outcomes are historical estimates")
+st.caption("June 2011 out-of-time customer snapshot. Campaign outcomes are historical estimates.")
 
 try:
     data = cached_project_data()
@@ -170,7 +175,7 @@ def metric_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 if page == "Dashboard":
     st.subheader("Dashboard overview")
-    st.caption("Decision support based on saved June 2011 predictions and current campaign assumptions.")
+    st.caption("All estimates are based on June 2011 historical data.")
     predicted = data["model_predictions"].loc[
         data["model_predictions"]["snapshot_role"].eq("final_test")
         & data["model_predictions"]["model_name"].eq("logistic_regression")
@@ -186,55 +191,49 @@ if page == "Dashboard":
     eligible_count = len(view["population"])
     selected_share = selected_count / eligible_count * 100 if eligible_count else 0.0
     st.markdown(
-        f'<div class="policy-callout"><strong>Recommended policy</strong><br>{POLICY_LABELS[winner]} · highest estimated historical net profit under the active campaign assumptions.</div>',
+        f'<div class="policy-callout"><div class="policy-eyebrow">Recommended policy</div>'
+        f'<div class="policy-name">{POLICY_LABELS[winner]} targeting</div>'
+        f'<div class="policy-count">Target <strong>{selected_count:,}</strong> of {eligible_count:,} eligible <strong>customers</strong></div>'
+        f'<div class="policy-detail">Highest estimated net profit under your current campaign settings.</div></div>',
         unsafe_allow_html=True,
     )
-    with st.container(key="assumption_chips"):
-        st.markdown(
-            f'<span class="assumption-chip">{mode.title()} budget</span>'
-            + (f'<span class="assumption-chip">{percentage:.0f}% target cap</span>' if mode == "percentage" else f'<span class="assumption-chip">{money(budget)} budget</span>')
-            + f'<span class="assumption-chip">{money(cost)} contact cost</span>'
-            + f'<span class="assumption-chip">{save_rate_pct}% save rate</span>'
-            + f'<span class="assumption-chip">{margin_pct}% gross margin</span>',
-            unsafe_allow_html=True,
-        )
     with st.container(key="hero_row"):
         hero = st.columns(3, gap="medium")
         hero[0].metric(
-            "Estimated (historical) net profit",
-            money(profit, decimals=0),
-            help="Retrospective estimate: assumed save rate × selected observed-churn customers' last-90-day spend × gross margin, minus contact costs. It is not causal uplift or guaranteed profit.",
+            "Estimated net profit", money(profit, decimals=0),
+            help=(f"Historical estimate using {mode} budget mode; target cap of "
+                  f"{int(winner_row['maximum_customer_count']):,} customers; contact cost "
+                  f"{money(cost, decimals=0)} per customer; assumed save rate {save_rate_pct}%; "
+                  f"and gross margin {margin_pct}%. Not causal uplift or guaranteed profit."),
         )
         hero[1].metric(
-            "Return on spend · estimated (historical)",
-            f"{return_on_spend:,.1f}%",
-            help="Estimated net profit divided by campaign expenditure, multiplied by 100. Not a causal return measurement.",
+            "Estimated return on spend", f"{return_on_spend:,.0f}%",
+            help="Estimated net profit divided by campaign expenditure, expressed as a percentage. Not a causal return measurement.",
         )
         hero[2].metric(
-            "Selected customers",
-            f"{selected_count:,}",
+            "Selected customers", f"{selected_count:,}",
             help=f"{selected_share:.1f}% of {eligible_count:,} eligible customers.",
         )
     secondary = st.columns(4, gap="medium")
-    secondary[0].metric("Eligible customers", f"{eligible_count:,}")
-    secondary[1].metric(
-        "Predicted churn",
-        f"{predicted_count:,} ({predicted_rate:.1%})",
-        help="Logistic Regression predicted class at the fixed 0.50 probability threshold. This is a prediction, not the observed churn count.",
-    )
-    secondary[2].metric(
-        "Observed churn prevalence",
-        f"{final_labels.mean():.1%}",
-        help="Observed June 2011 final-test labels, shown only as a retrospective population statistic.",
-    )
-    secondary[3].metric(
-        "Campaign expenditure",
-        money(expenditure, decimals=0),
-        help=f"Campaign expenditure under the active policy; budget cap is {money(current_budget, decimals=0)}.",
-    )
+    with st.container(key="secondary_row"):
+        secondary[0].metric("Eligible customers", f"{eligible_count:,}")
+        secondary[1].metric(
+            "Predicted churn", f"{predicted_count:,} ({predicted_rate:.1%})",
+            help="Number and share classified as churners by Logistic Regression. The current classification threshold in the prediction pipeline is 0.50 probability. Predicted churn is not observed churn.",
+        )
+        secondary[2].metric(
+            "Observed churn prevalence", f"{final_labels.mean():.1%}",
+            help="Observed June 2011 final-test labels, shown only as a retrospective population statistic.",
+        )
+        secondary[3].metric(
+            "Campaign expenditure", money(expenditure, decimals=0),
+            help=f"Estimated campaign expenditure. Current budget cap: {money(current_budget, decimals=0)}.",
+        )
+        secondary[3].caption(f"of {money(current_budget, decimals=0)} budget")
+    st.markdown('<div class="section-gap"></div>', unsafe_allow_html=True)
     left, right = st.columns(2, gap="medium")
     with left:
-        st.subheader("Model performance · final out-of-time test")
+        st.subheader("Model performance: final out-of-time test")
         final = data["model_metrics"].loc[data["model_metrics"]["snapshot_role"].eq("final_test")]
         st.bar_chart(final.set_index("model_name")[["f1", "average_precision", "roc_auc"]])
     with right:
@@ -314,7 +313,7 @@ elif page == "Campaign Configuration":
     cfg_a, cfg_b, cfg_c = st.columns(3)
     cfg_a.metric("Budget mode", "Percentage" if mode == "percentage" else "Fixed monetary")
     cfg_b.metric("Maximum customer count", f"{int(winner_row['maximum_customer_count']):,}")
-    cfg_c.metric("Cost / save rate / margin", f"{money(cost)} · {save_rate_pct}% · {margin_pct}%")
+    cfg_c.metric("Cost / save rate / margin", f"{money(cost)}   {save_rate_pct}%   {margin_pct}%")
     st.subheader("Current policy results")
     st.dataframe(policy_table[["policy", "eligible_customers", "selected_customers", "campaign_expenditure", "budget_utilization_pct", "estimated_net_profit"]].rename(columns={"policy": "Policy", "eligible_customers": "Eligible", "selected_customers": "Selected", "campaign_expenditure": "Campaign expenditure", "budget_utilization_pct": "Budget utilisation (%)", "estimated_net_profit": "Estimated net profit ($)"}).style.format({"Campaign expenditure": "${:,.2f}", "Budget utilisation (%)": "{:.1f}%", "Estimated net profit ($)": "${:,.2f}"}), width="stretch", hide_index=True)
     st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest actual calculated retrospective estimated net profit for the active settings.")
