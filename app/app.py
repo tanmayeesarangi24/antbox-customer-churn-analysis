@@ -242,7 +242,7 @@ if page == "Dashboard":
     st.caption("Model classifications and observed churn labels are separate quantities. Policy outcomes use observed labels only for retrospective evaluation.")
 
 elif page == "Model Comparison":
-    st.header("Model comparison")
+    st.subheader("Model comparison")
     st.markdown("June 2010 and December 2010 are **in-sample training diagnostics**. June 2011 is the **primary out-of-time test**; do not choose a model from training performance alone.")
     metrics = data["model_metrics"].copy()
     order = {"recency_baseline": "Recency baseline", "logistic_regression": "Logistic Regression", "gradient_boosting": "Gradient Boosting"}
@@ -269,7 +269,7 @@ elif page == "Model Comparison":
     st.warning("The first two rows of snapshot groups are training diagnostics and are not independent generalisation estimates.")
 
 elif page == "Customer Lookup":
-    st.header("Customer lookup")
+    st.subheader("Customer lookup")
     search = st.text_input("Customer ID", placeholder="Enter an ID, for example 12346", help="IDs are matched to the June 2011 final-test eligible population.")
     if search.strip():
         try:
@@ -308,7 +308,7 @@ elif page == "Customer Lookup":
                     st.write("Observed June 2011 outcome label: **{}**. This outcome is shown for retrospective transparency and does not determine the prospective recommendation.".format("Churn" if customer["observed_churn"] else "No churn"))
 
 elif page == "Campaign Configuration":
-    st.header("Campaign configuration")
+    st.subheader("Campaign configuration")
     st.markdown("Controls are in the sidebar and apply to all pages. They recalculate customer limits, rankings, selections, policy estimates, bootstrap intervals, and break-even grids using the saved Part C probabilities.")
     cfg_a, cfg_b, cfg_c = st.columns(3)
     cfg_a.metric("Budget mode", "Percentage" if mode == "percentage" else "Fixed monetary")
@@ -319,7 +319,7 @@ elif page == "Campaign Configuration":
     st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest actual calculated retrospective estimated net profit for the active settings.")
 
 elif page == "Policy Comparison":
-    st.header("Policy comparison")
+    st.subheader("Policy comparison")
     st.caption("All three policies receive the same eligible population and budget cap. Observed churn is joined only for retrospective evaluation after selections are fixed.")
     display = policy_table.rename(columns={
         "policy": "Policy", "eligible_customers": "Eligible customers", "selected_customers": "Selected customers",
@@ -341,7 +341,7 @@ elif page == "Policy Comparison":
     st.caption("Estimated retained customers, revenue, margin, and profit are retrospective estimates, not realised intervention results or causal lift.")
 
 elif page == "Profitability Analysis":
-    st.header("Profitability analysis")
+    st.subheader("Profitability analysis")
     st.caption("All values are retrospective estimates from the June 2011 final out-of-time sample, not realised business profit.")
     st.subheader("Customer-bootstrap 95% confidence intervals")
     intervals = view["intervals"].copy()
