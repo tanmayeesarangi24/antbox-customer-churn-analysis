@@ -291,8 +291,8 @@ elif page == "Model Comparison":
         st.caption("Higher is better. Best-on markers in the table are calculated independently for each snapshot and metric.")
     st.line_chart(chart)
     st.subheader("Reading the trade-offs")
-    st.write("The recency baseline is transparent and requires no fitted model. Logistic Regression gives calibrated probabilities for expected-value targeting. Gradient Boosting can capture nonlinear patterns; compare all approaches on the June 2011 out-of-time test before making a deployment decision.")
-    st.warning("The first two rows of snapshot groups are training diagnostics and are not independent generalisation estimates.")
+    st.write("The recency baseline is transparent and requires no fitted model. Logistic Regression provides churn probabilities for expected-value targeting. Gradient Boosting can capture nonlinear patterns; compare all approaches on the June 2011 out-of-time test before making a deployment decision.")
+    st.warning("The earlier snapshots are historical model-development results, not independent estimates of future performance.")
 
 elif page == "Customer Lookup":
     st.subheader("Customer lookup")
@@ -304,7 +304,7 @@ elif page == "Customer Lookup":
             st.error(f"Customer details could not be assembled: {exc}")
         else:
             if customer is None:
-                st.warning("That Customer ID is not in the June 2011 eligible customer population. Check the ID or run the Part A-D pipeline.")
+                st.warning("That Customer ID is not in the June 2011 eligible customer population. Check the ID or refresh the customer data and predictions.")
             else:
                 a, b, c, d = st.columns(4)
                 a.metric("Predicted churn probability", f"{customer['predicted_probability']:.1%}")
@@ -335,14 +335,20 @@ elif page == "Customer Lookup":
 
 elif page == "Campaign Configuration":
     st.subheader("Campaign configuration")
-    st.markdown("Controls are in the sidebar and apply to all pages. They recalculate customer limits, rankings, selections, policy estimates, bootstrap intervals, and break-even grids using the saved Part C probabilities.")
+    st.markdown("Controls are in the sidebar and apply to all pages. They recalculate customer limits, rankings, selections, policy estimates, bootstrap intervals, and break-even grids using the existing churn predictions.")
     cfg_a, cfg_b, cfg_c = st.columns(3)
     cfg_a.metric("Budget mode", "Percentage" if mode == "percentage" else "Fixed monetary")
     cfg_b.metric("Maximum customer count", f"{int(winner_row['maximum_customer_count']):,}")
-    cfg_c.metric("Cost / save rate / margin", f"{money(cost)}   {save_rate_pct}%   {margin_pct}%")
+    cfg_c.markdown(
+        '<div class="assumption-list"><div class="assumption-row"><span>Contact cost</span><strong>' + money(cost) +
+        '</strong></div><div class="assumption-row"><span>Save rate</span><strong>' + f"{save_rate_pct}%" +
+        '</strong></div><div class="assumption-row"><span>Gross margin</span><strong>' + f"{margin_pct}%" +
+        '</strong></div></div>', unsafe_allow_html=True,
+    )
+    cfg_c.caption("Campaign assumptions")
     st.subheader("Current policy results")
     st.dataframe(policy_table[["policy", "eligible_customers", "selected_customers", "campaign_expenditure", "budget_utilization_pct", "estimated_net_profit"]].rename(columns={"policy": "Policy", "eligible_customers": "Eligible", "selected_customers": "Selected", "campaign_expenditure": "Campaign expenditure", "budget_utilization_pct": "Budget utilisation (%)", "estimated_net_profit": "Estimated net profit ($)"}).style.format({"Campaign expenditure": "${:,.2f}", "Budget utilisation (%)": "{:.1f}%", "Estimated net profit ($)": "${:,.2f}"}), width="stretch", hide_index=True)
-    st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest actual calculated retrospective estimated net profit for the active settings.")
+    st.info(f"Current recommendation: {POLICY_LABELS[winner]}. This is selected from the highest estimated net profit for the active settings.")
 
 elif page == "Policy Comparison":
     st.subheader("Policy comparison")
