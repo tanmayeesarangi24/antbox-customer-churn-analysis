@@ -388,5 +388,5 @@ elif page == "Profitability Analysis":
             render_heatmap(view["profit_grids"][policy], save_rate_pct / 100, margin_pct / 100)
             st.dataframe(view["profit_grids"][policy].style.format("${:,.0f}"), width="stretch")
     st.subheader("Business recommendation")
-    st.info(view["business_recommendation"])
+    render_business_callout(f"Use {POLICY_LABELS[winner]} targeting" if float(winner_row["estimated_net_profit"]) > 0 else "No policy is profitable under these settings", f"Contact {selected_count:,} customers for {money(float(winner_row['campaign_expenditure']), decimals=0)}." if float(winner_row["estimated_net_profit"]) > 0 else "Do not launch a campaign under the current assumptions.", f"Estimated net profit is {money(float(winner_row['estimated_net_profit']), decimals=0)}.", "This policy has the highest estimated net profit under the current assumptions." if float(winner_row["estimated_net_profit"]) > 0 else "All three strategies have non-positive estimated net profit.", figures=[("Estimated net profit", money(float(winner_row["estimated_net_profit"]), decimals=0)), ("Campaign expenditure", money(float(winner_row["campaign_expenditure"]), decimals=0)), ("Return on spend", f"{(float(winner_row['estimated_net_profit']) / float(winner_row['campaign_expenditure']) * 100) if float(winner_row['campaign_expenditure']) else 0:.0f}%")])
 
