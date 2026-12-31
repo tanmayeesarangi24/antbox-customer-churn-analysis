@@ -1,4 +1,4 @@
-﻿"""Small reusable presentation helpers for the ANTBOX dashboard."""
+"""Small reusable presentation helpers for the ANTBOX dashboard."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ POLICY_LABELS = {
 }
 
 
-def money(value: float) -> str:
-    return f"${value:,.2f}"
+def money(value: float, decimals: int = 2) -> str:
+    return f"${value:,.{decimals}f}"
 
 
 def render_profit_intervals(intervals: pd.DataFrame) -> None:
