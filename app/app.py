@@ -361,7 +361,19 @@ elif page == "Policy Comparison":
         "estimated_net_profit": "Estimated net profit ($)",
     })
     columns = ["Policy", "Eligible customers", "Selected customers", "Campaign expenditure ($)", "Budget utilisation (%)", "Observed churn selected", "Estimated retained customers", "Estimated retained revenue ($)", "Estimated gross margin ($)", "Estimated net profit ($)"]
-    st.dataframe(display[columns].style.format({"Campaign expenditure ($)": "${:,.2f}", "Budget utilisation (%)": "{:.1f}%", "Estimated retained customers": "{:.2f}", "Estimated retained revenue ($)": "${:,.2f}", "Estimated gross margin ($)": "${:,.2f}", "Estimated net profit ($)": "${:,.2f}"}), width="stretch", hide_index=True)
+    display["Recommended"] = display["Policy"].eq(POLICY_LABELS[winner])
+    st.dataframe(
+        display[columns].style.apply(
+            lambda row: ["background-color: #ECF5F3; font-weight: 600" if row["Policy"] == POLICY_LABELS[winner] else "" for _ in row],
+            axis=1,
+        ).format({
+            "Eligible customers": "{:,.0f}", "Selected customers": "{:,.0f}",
+            "Campaign expenditure ($)": "${:,.0f}", "Budget utilisation (%)": "{:.1f}%",
+            "Estimated retained customers": "{:,.1f}", "Estimated retained revenue ($)": "${:,.0f}",
+            "Estimated gross margin ($)": "${:,.0f}", "Estimated net profit ($)": "${:,.0f}",
+        }),
+        width="stretch", hide_index=True,
+    )
     chart_col, count_col = st.columns(2)
     with chart_col:
         st.subheader("Estimated net profit")
