@@ -327,9 +327,9 @@ elif page == "Customer Lookup":
                 ])
                 st.dataframe(policy_info, hide_index=True, width="stretch")
                 if customer["selected_policy"]:
-                    st.success(f"Included by the current budget under {POLICY_LABELS[customer['selected_policy']]}. It is the highest-ranked positive expected-value eligible set when that policy selected the customer.")
+                    render_business_callout(f"Selected under {POLICY_LABELS[customer['selected_policy']]}", "This customer is included in the current campaign selection.", f"Expected net value is {money(float(customer['expected_net_value']), decimals=0)}.", "The customer meets the selected policy ranking and current campaign cap.")
                 else:
-                    st.info("Not selected under any policy for the current budget. The expected-value policy only selects customers with positive expected net value.")
+                    render_business_callout("Not selected under current campaign settings", "Do not include this customer in the current campaign.", f"Expected net value is {money(float(customer['expected_net_value']), decimals=0)}.", "The customer does not meet the current policy selection criteria or budget cap.")
                 with st.expander("Historical label (retrospective only)"):
                     st.write("Observed June 2011 outcome label: **{}**. This outcome is shown for retrospective transparency and does not determine the prospective recommendation.".format("Churn" if customer["observed_churn"] else "No churn"))
 
