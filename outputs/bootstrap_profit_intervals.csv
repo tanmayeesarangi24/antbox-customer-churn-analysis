@@ -1,0 +1,4 @@
+policy,point_estimated_net_profit,lower_95pct,upper_95pct,confidence_level,bootstrap_iterations,random_seed,resampling_unit
+heuristic,-3975.0,-3975.0,-3975.0,0.95,1000,42,eligible customer sampled with replacement
+churn_only,-3975.0,-3975.0,-3975.0,0.95,1000,42,eligible customer sampled with replacement
+expected_value,7984.875824999997,4666.4333268750015,12439.36284,0.95,1000,42,eligible customer sampled with replacement

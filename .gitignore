@@ -1,0 +1,40 @@
+# Original source workbooks stay local; processed data is required by the app.
+data/raw/*.xlsx
+
+# Python bytecode and test/tool caches.
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local virtual environments.
+.venv/
+venv/
+env/
+ENV/
+
+# Local secrets and credentials.
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.toml
+*.pem
+*.key
+
+# Temporary/editor/OS files.
+*.tmp
+*.temp
+*.bak
+*.log
+*.swp
+*.swo
+*~
+~$*
+.DS_Store
+Thumbs.db
+
+# One-off workspace write-access check.
+permission_test.txt

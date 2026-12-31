@@ -1,0 +1,4 @@
+policy,budget_mode,targeting_percentage,quarterly_campaign_budget,retention_cost_per_customer,save_rate,gross_margin,eligible_customers,eligible_observed_churn_customers,eligible_observed_non_churn_customers,maximum_customer_count,selected_customers,observed_churn_customers,observed_non_churn_customers,campaign_expenditure,estimated_retained_customers,estimated_retained_revenue,estimated_gross_margin,estimated_net_profit,budget_utilization_pct,budget_utilization_basis
+heuristic,percentage,10.0,,15.0,0.25,0.3,2659,1328,1331,265,265,187,78,3975.0,46.75,0.0,0.0,-3975.0,100.0,customer allocation used
+churn_only,percentage,10.0,,15.0,0.25,0.3,2659,1328,1331,265,265,192,73,3975.0,48.0,0.0,0.0,-3975.0,100.0,customer allocation used
+expected_value,percentage,10.0,,15.0,0.25,0.3,2659,1328,1331,265,265,99,166,3975.0,24.75,39866.25274999999,11959.875824999997,7984.875824999997,100.0,customer allocation used
